@@ -1,25 +1,41 @@
 // ==========================================
-// 1. Authentication & Store Data Helpers
+// 1. Configuration & Authentication
 // ==========================================
 
-const CSRF_TOKEN = '5MtBF8jwQz-HtTI80fGvlGn5vSB3huJQSOz-Ss'; // Look for it in the theme editors header in the network tab of the browser console
+// Manually extracted tokens from the Network tab (Theme Editor -> Save)
+const CSRF_TOKENS = {
+  "bree-lab": "dpCoCLaz9a-A81hp7KxWrOpv8pV4-_pbRELn6s",
+  "lokai-holdings-llc": "lXwerLzKRh-bR8YEBSKIyIeHf_9BZFdSuTw71gblabla"
+};
+
+// Unified function to get the current store name regardless of URL format
+const getStoreName = () => {
+  if (window.location.hostname.includes("admin.shopify.com")) {
+    // Extracts "abc-llc" from "admin.shopify.com/store/abc-llc/..."
+    return window.location.pathname.split('/')[2];
+  }
+  // Fallback for older "abc-llc.myshopify.com" domains
+  return window.location.hostname.split('.')[0]; 
+};
+
+const storeName = getStoreName();
+const activeToken = CSRF_TOKENS[storeName];
+
+if (!activeToken) {
+  const errorMsg = `Theme Sync Error: No CSRF token found for "${storeName}". Please add it to the CSRF_TOKENS object in the extension.`;
+  console.error(errorMsg);
+  alert(errorMsg);
+}
+
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-
-
-const getStoreName = () => {
-  // Extracts 'bree-lab' from https://admin.shopify.com/store/bree-lab/themes
-  const pathParts = window.location.pathname.split('/');
-  const storeIndex = pathParts.indexOf('store');
-  if (storeIndex !== -1 && pathParts.length > storeIndex + 1) {
-    return pathParts[storeIndex + 1];
-  }
-  return window.location.hostname.split('.')[0]; // Fallback
-};
+// ==========================================
+// 2. API Helpers
+// ==========================================
 
 const getPublicApiUrl = () => {
   return window.location.pathname.startsWith('/store/') 
-    ? `/store/${getStoreName()}/admin/api/2026-01` 
+    ? `/store/${storeName}/admin/api/2026-01` 
     : `/admin/api/2026-01`; 
 };
 
@@ -31,7 +47,7 @@ const shopifyFetch = async (path, options = {}) => {
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'X-CSRF-Token': CSRF_TOKEN,
+      'X-CSRF-Token': activeToken,
       'X-Requested-With': 'XMLHttpRequest',
       ...(options.headers || {})
     }
@@ -39,9 +55,8 @@ const shopifyFetch = async (path, options = {}) => {
   return await res.json();
 };
 
-
 // ==========================================
-// 2. State & Logic
+// 3. State & Core Logic
 // ==========================================
 let themes =[];
 
@@ -131,7 +146,7 @@ const compareThemes = async () => {
 };
 
 // ==========================================
-// 3. The "Save Button" App Proxy Sync Logic
+// 4. The "Save Button" App Proxy Sync Logic
 // ==========================================
 
 const syncSingleAsset = async (liveId, targetId, assetKey, btnElement) => {
@@ -182,7 +197,6 @@ const syncSingleAsset = async (liveId, targetId, assetKey, btnElement) => {
     `;
 
     // 4. Fire the EXACT request the Shopify editor uses
-    const storeName = getStoreName();
     const proxyUrl = `/api/app_proxy/${storeName}?operation=ThemeFilesUpsert&version=unstable`;
     
     const res = await fetch(proxyUrl, {
@@ -190,10 +204,10 @@ const syncSingleAsset = async (liveId, targetId, assetKey, btnElement) => {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'x-csrf-token': CSRF_TOKEN, // Look for it in the theme editors header in the network tab of the browser console
+        'x-csrf-token': activeToken, 
         'x-online-store-web': '1',
-        'x-shopify-app-id': '580111',
-        'x-shopify-extension-id': '650f1a14fa979ec5c74d063e968411d4-online_store',  //can be found the network tab request header
+        'x-shopify-app-id': '580111', // Internal Code Editor ID
+        'x-shopify-extension-id': '650f1a14fa979ec5c74d063e968411d4-online_store', 
         'x-shopify-instance-id': '1',
         'x-theme-code-editor': '1'
       },
@@ -201,9 +215,9 @@ const syncSingleAsset = async (liveId, targetId, assetKey, btnElement) => {
         operationName: "ThemeFilesUpsert",
         variables: {
           themeId: `gid://shopify/OnlineStoreTheme/${targetId}`,
-          files:[{ filename: assetKey, body: bodyInput }]
+          files: [{ filename: assetKey, body: bodyInput }]
         },
-        query: mutationQuery // <--- ADDED THIS BACK to fix the "Required parameter missing" error
+        query: mutationQuery 
       })
     });
 
@@ -264,9 +278,8 @@ const syncAllAssets = async (liveId, targetId, differences) => {
   }
 };
 
-
 // ==========================================
-// 4. UI Injection
+// 5. UI Injection
 // ==========================================
 const injectUI = () => {
   if (document.getElementById('sts-floating-btn')) return;
