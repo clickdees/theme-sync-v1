@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Shopify Theme Sync & Editor",
+  "version": "1.0",
+  "description": "Locally sync and edit Shopify themes using vanilla JS.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions":[
+    "*://admin.shopify.com/*",
+    "*://*.myshopify.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches":[
+        "*://admin.shopify.com/store/*/themes*",
+        "*://*.myshopify.com/admin/themes*"
+      ],
+      "js": ["content.js"],
+      "css":["styles.css"]
+    }
+  ]
+}

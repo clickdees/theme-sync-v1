@@ -1,0 +1,59 @@
+/* Floating Action Button */
+#sts-floating-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background-color: #000;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 999999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: none;
+}
+
+#sts-floating-btn:hover { background-color: #333; }
+
+/* The Sliding Drawer */
+#sts-drawer {
+  position: fixed;
+  top: 0;
+  right: -500px;
+  width: 450px;
+  height: 100vh;
+  background: #fff;
+  z-index: 1000000;
+  box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+  transition: right 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+#sts-drawer.open { right: 0; }
+
+#sts-drawer-header {
+  padding: 20px;
+  border-bottom: 1px solid #ebebeb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#sts-drawer-header h2 { margin: 0; font-size: 18px; color: #202223; }
+#sts-close-btn { cursor: pointer; background: none; border: none; font-size: 24px; }
+
+#sts-drawer-content {
+  padding: 20px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+/* UI Elements */
+.sts-select { width: 100%; padding: 8px; margin-top: 8px; margin-bottom: 16px; border-radius: 4px; border: 1px solid #c9cccf; }
+.sts-btn { width: 100%; padding: 10px; background: #008060; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+.sts-btn:hover { background: #006e52; }
+.sts-list-item { padding: 12px 0; border-bottom: 1px solid #ebebeb; display: flex; justify-content: space-between; font-size: 13px; }
